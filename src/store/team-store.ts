@@ -32,6 +32,18 @@ export interface Score {
   created_at: string
 }
 
+export interface PlayerRecord {
+  id: string
+  game_id: string
+  team_id: string
+  team_name: string
+  member_id: string
+  member_name: string
+  total_score: number
+  hole_in_ones: number
+  completed_at: string
+}
+
 interface TeamState {
   teams: Team[]
   currentTeam: Team | null

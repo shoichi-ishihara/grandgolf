@@ -34,11 +34,26 @@ CREATE TABLE IF NOT EXISTS scores (
     UNIQUE(game_id, member_id, hole_number)
 );
 
+-- Create player_records table (個人記録テーブル)
+CREATE TABLE IF NOT EXISTS player_records (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    game_id UUID REFERENCES games(id) ON DELETE CASCADE,
+    team_id UUID REFERENCES teams(id) ON DELETE CASCADE,
+    team_name TEXT NOT NULL,
+    member_id UUID REFERENCES team_members(id) ON DELETE CASCADE,
+    member_name TEXT NOT NULL,
+    total_score INTEGER NOT NULL,
+    hole_in_ones INTEGER DEFAULT 0,
+    completed_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(game_id, member_id)
+);
+
 -- Enable Row Level Security
 ALTER TABLE teams ENABLE ROW LEVEL SECURITY;
 ALTER TABLE team_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE games ENABLE ROW LEVEL SECURITY;
 ALTER TABLE scores ENABLE ROW LEVEL SECURITY;
+ALTER TABLE player_records ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for teams
 CREATE POLICY "Users can view their own teams" ON teams
@@ -151,4 +166,29 @@ CREATE POLICY "Shared users can insert scores" ON scores
 
 CREATE POLICY "Shared users can update scores" ON scores
     FOR UPDATE USING (true);
+
+-- RLS Policies for player_records
+CREATE POLICY "Users can view player records of their teams" ON player_records
+    FOR SELECT USING (
+        team_id IN (SELECT id FROM teams WHERE owner_id = auth.uid())
+    );
+
+CREATE POLICY "Users can insert player records for their teams" ON player_records
+    FOR INSERT WITH CHECK (
+        team_id IN (SELECT id FROM teams WHERE owner_id = auth.uid())
+    );
+
+CREATE POLICY "Users can delete player records of their teams" ON player_records
+    FOR DELETE USING (
+        team_id IN (SELECT id FROM teams WHERE owner_id = auth.uid())
+    );
+
+CREATE POLICY "Public can view all player records" ON player_records
+    FOR SELECT USING (true);
+
+CREATE POLICY "Shared users can insert player records" ON player_records
+    FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "Public can delete all player records" ON player_records
+    FOR DELETE USING (true);
 

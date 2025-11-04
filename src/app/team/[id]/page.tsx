@@ -16,10 +16,11 @@ export default function TeamPage() {
   const router = useRouter()
   const { user } = useAuth()
   const { currentTeam, setCurrentTeam, fetchTeamMembers } = useTeams()
-  const { currentGame, createGame, setCurrentGame } = useGames()
+  const { currentGame, createGame, setCurrentGame, fetchActiveGame } = useGames()
   const [members, setMembers] = useState<TeamMember[]>([])
   const [loading, setLoading] = useState(true)
   const [gameStarted, setGameStarted] = useState(false)
+  const [hasActiveGame, setHasActiveGame] = useState(false)
 
   const teamId = params.id as string
 
@@ -44,6 +45,17 @@ export default function TeamPage() {
           created_at: new Date().toISOString(),
           share_token: '',
         })
+
+        // アクティブなゲームをチェック
+        const activeGame = await fetchActiveGame(teamId)
+        if (activeGame) {
+          setHasActiveGame(true)
+          // 初回ロード時はTeamManagement画面を表示し、ユーザーに「ゲーム再開」を選択させる
+          setGameStarted(false)
+        } else {
+          setHasActiveGame(false)
+          setGameStarted(false)
+        }
       } catch (error) {
         console.error('Error loading team data:', error)
         router.push('/')
@@ -62,11 +74,22 @@ export default function TeamPage() {
       return
     }
 
-    const game = await createGame(teamId)
-    if (game) {
+    // アクティブなゲームがあるかチェック
+    const activeGame = await fetchActiveGame(teamId)
+    
+    if (activeGame) {
+      // 既存のゲームを再開
+      setHasActiveGame(true)
       setGameStarted(true)
     } else {
-      alert('ゲームの作成に失敗しました')
+      // 新しいゲームを作成
+      const game = await createGame(teamId)
+      if (game) {
+        setHasActiveGame(true)
+        setGameStarted(true)
+      } else {
+        alert('ゲームの作成に失敗しました')
+      }
     }
   }
 
@@ -118,6 +141,7 @@ export default function TeamPage() {
               members={members}
               setMembers={setMembers}
               onStartGame={handleStartGame}
+              hasActiveGame={hasActiveGame}
             />
           ) : (
             <ScoreInput

@@ -13,9 +13,10 @@ interface TeamManagementProps {
   members: TeamMember[]
   setMembers: (members: TeamMember[]) => void
   onStartGame: () => void
+  hasActiveGame?: boolean
 }
 
-export function TeamManagement({ teamId, members, setMembers, onStartGame }: TeamManagementProps) {
+export function TeamManagement({ teamId, members, setMembers, onStartGame, hasActiveGame = false }: TeamManagementProps) {
   const [newMemberName, setNewMemberName] = useState('')
   const [loading, setLoading] = useState(false)
   const { addTeamMember, removeTeamMember } = useTeams()
@@ -113,13 +114,30 @@ export function TeamManagement({ teamId, members, setMembers, onStartGame }: Tea
         <Card>
           <CardContent className="pt-6">
             <div className="text-center">
-              <p className="text-gray-600 mb-4">
-                {members.length}人のメンバーでゲームを開始できます
-              </p>
-              <Button onClick={onStartGame} size="lg" className="w-full sm:w-auto">
-                <Play className="w-5 h-5 mr-2" />
-                ゲーム開始
-              </Button>
+              {hasActiveGame ? (
+                <>
+                  <p className="text-blue-600 mb-2 font-semibold">
+                    進行中のゲームがあります
+                  </p>
+                  <p className="text-gray-600 mb-4">
+                    前回のスコアが保存されています。ゲームを再開しますか？
+                  </p>
+                  <Button onClick={onStartGame} size="lg" className="w-full sm:w-auto">
+                    <Play className="w-5 h-5 mr-2" />
+                    ゲーム再開
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="text-gray-600 mb-4">
+                    {members.length}人のメンバーでゲームを開始できます
+                  </p>
+                  <Button onClick={onStartGame} size="lg" className="w-full sm:w-auto">
+                    <Play className="w-5 h-5 mr-2" />
+                    ゲーム開始
+                  </Button>
+                </>
+              )}
             </div>
           </CardContent>
         </Card>

@@ -97,6 +97,41 @@ export type Database = {
           created_at?: string
         }
       }
+      player_records: {
+        Row: {
+          id: string
+          game_id: string
+          team_id: string
+          team_name: string
+          member_id: string
+          member_name: string
+          total_score: number
+          hole_in_ones: number
+          completed_at: string
+        }
+        Insert: {
+          id?: string
+          game_id: string
+          team_id: string
+          team_name: string
+          member_id: string
+          member_name: string
+          total_score: number
+          hole_in_ones?: number
+          completed_at?: string
+        }
+        Update: {
+          id?: string
+          game_id?: string
+          team_id?: string
+          team_name?: string
+          member_id?: string
+          member_name?: string
+          total_score?: number
+          hole_in_ones?: number
+          completed_at?: string
+        }
+      }
     }
   }
 }

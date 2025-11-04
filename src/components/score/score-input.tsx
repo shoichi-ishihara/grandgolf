@@ -56,7 +56,20 @@ export function ScoreInput({ teamId, members, gameId }: ScoreInputProps) {
 
   const handleFinishGame = async () => {
     if (confirm('ゲームを終了しますか？終了後はスコアの変更ができません。')) {
-      const result = await finishGame(gameId)
+      // チーム情報を取得
+      const supabase = (await import('@/lib/supabase-client')).createClient()
+      const { data: teamData } = await supabase
+        .from('teams')
+        .select('name')
+        .eq('id', teamId)
+        .single()
+
+      const result = await finishGame(
+        gameId,
+        teamId,
+        teamData?.name || 'チーム',
+        members.map(m => m.id)
+      )
       if (result) {
         setGameFinished(true)
       }
@@ -138,21 +151,25 @@ export function ScoreInput({ teamId, members, gameId }: ScoreInputProps) {
         </CardContent>
       </Card>
 
-      {isAllScoresEntered() && (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center">
+      <Card>
+        <CardContent className="pt-6">
+          <div className="text-center">
+            {isAllScoresEntered() ? (
               <p className="text-gray-600 mb-4">
                 全てのスコアが入力されました。ゲームを終了しますか？
               </p>
-              <Button onClick={handleFinishGame} size="lg">
-                <Trophy className="w-5 h-5 mr-2" />
-                ゲーム終了
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+            ) : (
+              <p className="text-gray-600 mb-4">
+                スコア入力を途中で終了する場合は、ゲーム終了ボタンを押してください。
+              </p>
+            )}
+            <Button onClick={handleFinishGame} size="lg">
+              <Trophy className="w-5 h-5 mr-2" />
+              ゲーム終了
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
